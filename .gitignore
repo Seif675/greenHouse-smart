@@ -1,0 +1,31 @@
+# Secrets : ne jamais versionner (ENF2)
+**/.env.local
+**/.env.*.local
+**/config/jwt/*.pem
+**/secrets.h
+
+# Symfony
+backend+flutter/greenhouse_api/vendor/
+backend+flutter/greenhouse_api/var/
+backend+flutter/greenhouse_api/public/bundles/
+backend+flutter/greenhouse_api/.phpunit.cache/
+backend+flutter/greenhouse_api/phpunit.xml
+
+# Flutter
+**/.dart_tool/
+**/build/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.idea/
+*.iml
+backend+flutter/verdia_app/android/.gradle/
+backend+flutter/verdia_app/android/local.properties
+backend+flutter/verdia_app/android/key.properties
+**/*.jks
+**/*.keystore
+
+# Divers
+.DS_Store
+Thumbs.db
+*.log
+__pycache__/

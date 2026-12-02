@@ -1,0 +1,15 @@
+.git
+**/.idea
+**/.vscode
+**/.dart_tool
+**/build
+**/node_modules
+backend+flutter/verdia_app/android/.gradle
+backend+flutter/verdia_app/.flutter-plugins*
+backend+flutter/greenhouse_api/vendor
+backend+flutter/greenhouse_api/var
+backend+flutter/greenhouse_api/.env.local
+backend+flutter/greenhouse_api/.env.*.local
+backend+flutter/greenhouse_api/config/jwt/*.pem
+backend+flutter/greenhouse_api/.phpunit.cache
+**/secrets.h

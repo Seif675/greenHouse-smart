@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+parameters:
+    mailer_from_default: 'no-reply@verdia.local'
+
+services:
+    app.event.jwt_user_listener:
+        class: App\EventListener\JwtUserListener
+        tags:
+            - { name: 'kernel.event_listener', event: 'lexik_jwt_authentication.on_authentication_success', method: 'onAuthenticationSuccess' }
+
+    app.event.user_listener:
+        class: App\EventListener\UserListener
+        tags:
+            - { name: doctrine.event_listener, event: prePersist }
+
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+
+    App\:
+        resource: '../src/'

@@ -1,0 +1,26 @@
+# Blueprint Render : https://render.com/docs/blueprint-spec
+# Un seul service web Docker : API Symfony (/api) + application Flutter Web (/app/).
+# La base PostgreSQL existe déjà sur Render : collez son URL dans DATABASE_URL à la création.
+services:
+  - type: web
+    name: smart-greenhouse
+    runtime: docker
+    region: frankfurt          # même région que la base PostgreSQL
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL      # postgresql://...render.com/smart_greenhouse?sslmode=require&serverVersion=16&charset=utf8
+        sync: false
+      - key: APP_SECRET
+        generateValue: true
+      - key: JWT_PASSPHRASE
+        generateValue: true
+      - key: CORS_ALLOW_ORIGIN
+        value: '^(https?://(localhost|127\.0\.0\.1)(:[0-9]+)?|https://[a-z0-9-]+\.onrender\.com)$'
+      - key: MAILER_DSN        # ex. smtp://adresse%40gmail.com:mot-de-passe-application@smtp.gmail.com:587
+        value: null://null
+      - key: MAILER_FROM
+        value: no-reply@verdia.app
