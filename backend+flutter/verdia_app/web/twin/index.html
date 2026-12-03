@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ELJNINAA · Jumeau numérique de la serre</title>
+  <link rel="icon" href="../favicon.png">
+  <link rel="stylesheet" href="twin.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js" } }
+  </script>
+</head>
+<body>
+<div id="app">
+  <!-- Barre latérale -->
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="logo">🌱</div>
+      <div>
+        <div class="brand-name">ELJNINAA</div>
+        <div class="brand-sub">Jumeau numérique</div>
+      </div>
+    </div>
+    <div class="side-title">Espace de travail</div>
+    <nav>
+      <button class="nav active" data-view="twin"><span>🧊</span> Vue 3D</button>
+      <button class="nav" data-view="data"><span>📈</span> Données en direct</button>
+      <button class="nav" data-view="sim"><span>🧪</span> Simulation (et si…)</button>
+      <button class="nav" data-view="alerts"><span>🔔</span> Alertes <b id="alertCount" class="pill red hidden">0</b></button>
+    </nav>
+    <div class="side-title">Serre</div>
+    <select id="deviceSelect" title="Serre"></select>
+    <div id="connBox" class="conn">
+      <div><span id="connDot" class="dot"></span> <span id="connText">Démarrage…</span></div>
+      <div id="connSub" class="muted small"></div>
+    </div>
+    <div class="side-actions">
+      <button id="btnLogin" class="ghost">Se connecter</button>
+      <button id="btnDemo" class="ghost">Mode démo</button>
+      <a href="../" class="ghost link">← Retour à l'app</a>
+    </div>
+  </aside>
+
+  <!-- Zone principale -->
+  <main id="main">
+    <header class="topbar">
+      <div>
+        <div class="crumb">JUMEAU NUMÉRIQUE · SERRE CONNECTÉE</div>
+        <h1 id="title">Serre principale</h1>
+        <div class="muted small">Explorez la serre en 3D et cliquez sur une zone ou un équipement pour voir ses mesures, ses alertes et le piloter.</div>
+      </div>
+      <div class="badges">
+        <span id="modeBadge" class="badge">—</span>
+        <span id="clock" class="badge ghost-badge">--:--</span>
+      </div>
+    </header>
+
+    <section id="viewTwin" class="view active">
+      <div id="viewport">
+        <div id="three"></div>
+        <div class="vp-tools">
+          <button data-cam="iso" title="Vue 3/4">🧭</button>
+          <button data-cam="top" title="Vue de dessus">⬇️</button>
+          <button data-cam="side" title="Vue de côté">➡️</button>
+          <button id="btnDay" title="Forcer le jour (démo)">☀️</button>
+          <button id="btnHeat" title="Carte thermique">🌡️</button>
+          <button id="btnRotate" title="Rotation auto">🔄</button>
+          <button id="btnFull" title="Plein écran">⛶</button>
+        </div>
+        <div class="vp-legend" id="legend">
+          <span><i style="background:#3fa9f5"></i>Sol humide</span>
+          <span><i style="background:#2fbf71"></i>OK</span>
+          <span><i style="background:#c9a227"></i>Sol sec</span>
+        </div>
+        <div id="kpis" class="kpis"></div>
+      </div>
+    </section>
+
+    <section id="viewData" class="view">
+      <div class="grid-charts" id="charts"></div>
+    </section>
+
+    <section id="viewSim" class="view">
+      <div class="sim-wrap">
+        <div class="card sim-controls">
+          <h3>Scénario « et si… »</h3>
+          <p class="muted small">Le jumeau part de l'état actuel de la serre et prédit les 2 prochaines heures avec un modèle thermique et hydrique simple. Rien n'est envoyé à la serre tant que vous ne cliquez pas sur « Appliquer ».</p>
+          <label>Température extérieure <b id="vOut"></b><input id="sOut" type="range" min="0" max="45" step="1"></label>
+          <label>Ensoleillement <b id="vSun"></b><input id="sSun" type="range" min="0" max="100" step="5"></label>
+          <label>Ventilateur <b id="vFan"></b><input id="sFan" type="range" min="0" max="100" step="10"></label>
+          <label>Ouverture du toit <b id="vRoof"></b><input id="sRoof" type="range" min="0" max="100" step="10"></label>
+          <label>Lampe de culture <b id="vLamp"></b><input id="sLamp" type="range" min="0" max="100" step="10"></label>
+          <label>Arrosage (minutes, au départ) <b id="vPump"></b><input id="sPump" type="range" min="0" max="30" step="1"></label>
+          <div class="row">
+            <button id="btnPreset" class="ghost">🔥 Canicule</button>
+            <button id="btnReset" class="ghost">↺ Réinitialiser</button>
+            <button id="btnApply" class="primary">Appliquer à la serre</button>
+          </div>
+        </div>
+        <div class="card sim-result">
+          <h3>Prévision sur 2 h</h3>
+          <canvas id="simChart" height="260"></canvas>
+          <div id="simVerdict"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="viewAlerts" class="view">
+      <div class="card"><h3>Alertes et événements</h3><ul id="alertList" class="events"></ul></div>
+    </section>
+  </main>
+
+  <!-- Panneau de droite -->
+  <aside id="panel">
+    <div class="panel-title">Équipements <span class="muted small">cliquez pour sélectionner</span></div>
+    <div id="equipList"></div>
+    <div class="panel-title">Élément sélectionné</div>
+    <div id="detail" class="card detail"><span class="muted small">Cliquez sur la serre, une planche ou un équipement.</span></div>
+    <div class="panel-title">Dernières alertes</div>
+    <ul id="miniAlerts" class="events mini"></ul>
+  </aside>
+</div>
+
+<!-- Connexion -->
+<dialog id="loginDlg">
+  <form method="dialog" id="loginForm">
+    <h3>Connexion à la serre</h3>
+    <p class="muted small">Même compte que l'application ELJNINAA.</p>
+    <label>E-mail<input id="lEmail" type="email" required autocomplete="username"></label>
+    <label>Mot de passe<input id="lPass" type="password" required autocomplete="current-password"></label>
+    <label>Serveur API<input id="lApi" type="url" placeholder="https://…onrender.com"></label>
+    <div id="lErr" class="err"></div>
+    <div class="row">
+      <button value="cancel" class="ghost" formnovalidate>Annuler</button>
+      <button id="lSubmit" class="primary" value="ok">Se connecter</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast"></div>
+<script type="module" src="twin.js"></script>
+</body>
+</html>

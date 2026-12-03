@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/theme/verdia_theme.dart';
 import '../models/user_model.dart';
 import '../services/esp32_state.dart';
+import '../services/twin_launcher.dart';
 import '../widgets/esp32_widgets.dart';
 import '../widgets/esp32_wifi_panel.dart';
 import '../widgets/verdia_form_widgets.dart';
@@ -316,7 +317,7 @@ class _HeroHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final topPad = MediaQuery.of(context).padding.top;
     return SizedBox(
-      height: 225 + topPad,
+      height: 270 + topPad,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -454,6 +455,52 @@ class _HeroHeader extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 13,
                         color: VerdiaColors.textMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    // Jumeau numérique 3D (page web /app/twin/)
+                    GestureDetector(
+                      onTap: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        final ok = await openDigitalTwin(
+                          deviceId: esp32.selectedDevice?.id,
+                        );
+                        if (!ok) {
+                          messenger.showSnackBar(
+                            const SnackBar(
+                              content: Text('Impossible d’ouvrir le jumeau 3D.'),
+                            ),
+                          );
+                        }
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 9,
+                        ),
+                        decoration: BoxDecoration(
+                          color: VerdiaColors.emerald,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.view_in_ar_rounded,
+                              size: 18,
+                              color: VerdiaColors.buttonText,
+                            ),
+                            SizedBox(width: 8),
+                            Text(
+                              'Jumeau numérique 3D',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: VerdiaColors.buttonText,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
