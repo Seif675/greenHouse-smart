@@ -9,7 +9,10 @@ use App\Entity\Sensor;
 use App\Entity\User;
 use App\Exception\ApiException;
 use App\Repository\DeviceRepository;
+use App\Security\Voter\DeviceVoter;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
 /**
  * Centralise la résolution d'appareils, les contrôles d'appartenance
@@ -29,6 +32,8 @@ final class GreenhouseApiHelper
 
     public function __construct(
         private readonly DeviceRepository $deviceRepository,
+        private readonly ?AuthorizationCheckerInterface $authorizationChecker = null,
+        private readonly ?NormalizerInterface $normalizer = null,
     ) {
     }
 
@@ -59,12 +64,18 @@ final class GreenhouseApiHelper
         return $device;
     }
 
-    public function requireOwnedDevice(int $deviceId, ?object $user): Device
+    public function requireOwnedDevice(int $deviceId, ?object $user, string $attribute = DeviceVoter::VIEW): Device
     {
         $authenticatedUser = $this->requireAuthenticatedUser($user);
         $device = $this->findDeviceOrFail($deviceId);
 
-        if ($device->getUser()?->getId() !== $authenticatedUser->getId()) {
+        // La décision est déléguée au DeviceVoter (autorisation Symfony) ;
+        // le contrôle direct ne sert que hors conteneur (tests unitaires).
+        $granted = $this->authorizationChecker !== null
+            ? $this->authorizationChecker->isGranted($attribute, $device)
+            : $device->getUser()?->getId() === $authenticatedUser->getId();
+
+        if (!$granted) {
             throw new ApiException(
                 Response::HTTP_FORBIDDEN,
                 'FORBIDDEN',
@@ -111,12 +122,9 @@ final class GreenhouseApiHelper
         if ($includeSensors) {
             $sensors = [];
             foreach ($device->getSensors() as $sensor) {
-                $sensors[] = [
-                    'id' => $sensor->getId(),
-                    'type' => $sensor->getType(),
-                    'unit' => $sensor->getUnit(),
-                    'label' => $sensor->getLabel(),
-                ];
+                $sensors[] = $this->normalizer !== null
+                    ? $this->normalizer->normalize($sensor, 'json', ['groups' => ['sensor:read']])
+                    : ['id' => $sensor->getId(), 'type' => $sensor->getType(), 'unit' => $sensor->getUnit(), 'label' => $sensor->getLabel()];
             }
             $data['sensors'] = $sensors;
         }
@@ -149,6 +157,14 @@ final class GreenhouseApiHelper
 
     public function serializeCommand(Command $command): array
     {
+        // Sérialisation par le Serializer Symfony, limitée aux champs du groupe « command:read ».
+        if ($this->normalizer !== null) {
+            return $this->normalizer->normalize($command, 'json', [
+                'groups' => ['command:read'],
+                'datetime_format' => \DateTimeInterface::ATOM,
+            ]);
+        }
+
         return [
             'id' => $command->getId(),
             'deviceId' => $command->getDevice()?->getId(),

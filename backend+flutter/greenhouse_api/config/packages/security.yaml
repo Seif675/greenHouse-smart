@@ -19,6 +19,11 @@ security:
             pattern: ^/api/login$
             stateless: true
             provider: users
+            # Limitation des tentatives (Rate Limiter) : 5 échecs par minute
+            # pour un même e-mail + adresse IP, contre la force brute.
+            login_throttling:
+                max_attempts: 5
+                interval: '1 minute'
             json_login:
                 check_path: /api/login
                 username_path: email
@@ -64,6 +69,7 @@ security:
         - { path: ^/api/users$, roles: PUBLIC_ACCESS, methods: [POST] }
         - { path: ^/api/measurements$, roles: PUBLIC_ACCESS, methods: [POST] }
         - { path: ^/api/devices/\d+/commands$, roles: PUBLIC_ACCESS, methods: [GET] }
+        - { path: ^/api/devices/\d+/diagnoses$, roles: PUBLIC_ACCESS, methods: [POST] }
         - { path: ^/api/commands/\d+$, roles: PUBLIC_ACCESS, methods: [GET, PATCH] }
         - { path: ^/api/, roles: IS_AUTHENTICATED_FULLY }
 

@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\SensorRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: SensorRepository::class)]
 #[ORM\Table(name: 'sensors')]
@@ -13,6 +14,7 @@ class Sensor
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['sensor:read'])]
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'sensors')]
@@ -20,12 +22,15 @@ class Sensor
     private ?Device $device = null;
 
     #[ORM\Column(length: 30)]
+    #[Groups(['sensor:read'])]
     private string $type = '';
 
     #[ORM\Column(length: 10)]
+    #[Groups(['sensor:read'])]
     private string $unit = '';
 
     #[ORM\Column(length: 100, nullable: true)]
+    #[Groups(['sensor:read'])]
     private ?string $label = null;
 
     public function getId(): ?int

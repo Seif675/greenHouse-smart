@@ -7,6 +7,7 @@ use App\Dto\UpdateDeviceDto;
 use App\Entity\Device;
 use App\Repository\DeviceRepository;
 use App\Service\DeviceTokenHasher;
+use App\Security\Voter\DeviceVoter;
 use App\Service\GreenhouseApiHelper;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -14,8 +15,10 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/api/devices')]
+#[IsGranted('ROLE_USER')]
 final class DeviceController extends AbstractController
 {
     #[Route('', name: 'api_devices_index', methods: ['GET'])]
@@ -79,7 +82,7 @@ final class DeviceController extends AbstractController
         EntityManagerInterface $entityManager,
         GreenhouseApiHelper $helper,
     ): JsonResponse {
-        $device = $helper->requireOwnedDevice($id, $this->getUser());
+        $device = $helper->requireOwnedDevice($id, $this->getUser(), DeviceVoter::EDIT);
 
         if ($dto->name !== null) {
             $device->setName(trim($dto->name));
@@ -105,7 +108,7 @@ final class DeviceController extends AbstractController
         EntityManagerInterface $entityManager,
         GreenhouseApiHelper $helper,
     ): Response {
-        $device = $helper->requireOwnedDevice($id, $this->getUser());
+        $device = $helper->requireOwnedDevice($id, $this->getUser(), DeviceVoter::EDIT);
 
         $entityManager->remove($device);
         $entityManager->flush();
@@ -120,7 +123,7 @@ final class DeviceController extends AbstractController
         EntityManagerInterface $entityManager,
         GreenhouseApiHelper $helper,
     ): JsonResponse {
-        $device = $helper->requireOwnedDevice($id, $this->getUser());
+        $device = $helper->requireOwnedDevice($id, $this->getUser(), DeviceVoter::EDIT);
 
         $plainToken = $tokenHasher->generateToken();
         $device->setApiTokenHash($tokenHasher->hash($plainToken));

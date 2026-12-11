@@ -5,6 +5,8 @@ namespace App\Entity;
 use App\Repository\CommandRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\SerializedName;
 
 #[ORM\Entity(repositoryClass: CommandRepository::class)]
 #[ORM\Table(name: 'commands')]
@@ -14,6 +16,7 @@ class Command
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['command:read'])]
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'commands')]
@@ -25,25 +28,32 @@ class Command
     private ?User $createdBy = null;
 
     #[ORM\Column(length: 30)]
+    #[Groups(['command:read'])]
     private string $actuator = '';
 
     #[ORM\Column(length: 10)]
+    #[Groups(['command:read'])]
     private string $action = 'off';
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['command:read'])]
     private ?int $durationSeconds = null;
 
     /** Intensité / ouverture en % (ventilateur, ouvrants, lampe), facultative. */
     #[ORM\Column(nullable: true)]
+    #[Groups(['command:read'])]
     private ?int $value = null;
 
     #[ORM\Column(length: 15)]
+    #[Groups(['command:read'])]
     private string $status = 'pending';
 
     #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
+    #[Groups(['command:read'])]
     private \DateTimeImmutable $createdAt;
 
     #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
+    #[Groups(['command:read'])]
     private ?\DateTimeImmutable $executedAt = null;
 
     public function __construct()
@@ -162,5 +172,12 @@ class Command
         $this->executedAt = $executedAt;
 
         return $this;
+    }
+
+    #[Groups(['command:read'])]
+    #[SerializedName('deviceId')]
+    public function getDeviceId(): ?int
+    {
+        return $this->device?->getId();
     }
 }

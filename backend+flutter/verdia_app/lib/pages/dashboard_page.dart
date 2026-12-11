@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/theme/verdia_theme.dart';
 import '../models/user_model.dart';
 import '../services/esp32_state.dart';
+import 'diagnosis_page.dart';
 import '../services/twin_launcher.dart';
 import '../widgets/esp32_widgets.dart';
 import '../widgets/esp32_wifi_panel.dart';
@@ -164,6 +165,8 @@ class DashboardPage extends StatelessWidget {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 16),
+                  _DiagnosisEntry(esp32: esp32),
                   const SizedBox(height: 20),
 
                   Row(
@@ -758,6 +761,50 @@ class _SetupBanner extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+
+/// Accès à l'écran de diagnostic IA des feuilles (ESP32-CAM + modèle MobileNetV2).
+class _DiagnosisEntry extends StatelessWidget {
+  final Esp32State esp32;
+
+  const _DiagnosisEntry({required this.esp32});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => DiagnosisPage(esp32: esp32)),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: VerdiaColors.cardBg,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: VerdiaColors.emerald.withValues(alpha: 0.45)),
+        ),
+        child: const Row(
+          children: [
+            Icon(Icons.document_scanner_outlined, color: VerdiaColors.emeraldLight, size: 30),
+            SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Diagnostic IA des feuilles',
+                      style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: VerdiaColors.textPrimary)),
+                  SizedBox(height: 2),
+                  Text('Photo ESP32-CAM ou téléphone : maladie détectée et conseil',
+                      style: TextStyle(fontSize: 12.5, color: VerdiaColors.textMuted)),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: VerdiaColors.emeraldLight),
+          ],
+        ),
       ),
     );
   }

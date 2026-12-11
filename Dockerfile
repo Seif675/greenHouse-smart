@@ -15,14 +15,17 @@ ARG EXTRA_CA_B64
 
 RUN if [ -n "$EXTRA_CA_B64" ]; then echo "$EXTRA_CA_B64" | base64 -d > /usr/local/share/ca-certificates/extra.crt && update-ca-certificates; fi
 
+# ffi + gd : diagnostic IA des feuilles (modèle ONNX exécuté par ONNX Runtime via FFI, image lue avec GD)
 RUN apt-get update && apt-get install -y --no-install-recommends libpq-dev libicu-dev libzip-dev unzip curl \
-    && docker-php-ext-install pdo_pgsql intl zip opcache \
+        libffi-dev libjpeg62-turbo-dev libpng-dev \
+    && docker-php-ext-configure gd --with-jpeg \
+    && docker-php-ext-install pdo_pgsql intl zip opcache ffi gd \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 RUN a2enmod rewrite headers \
     && rm -f /etc/apache2/sites-enabled/000-default.conf \
     && echo 'Listen ${PORT}' > /etc/apache2/ports.conf \
-    && { echo 'opcache.enable=1'; echo 'opcache.memory_consumption=128'; echo 'opcache.max_accelerated_files=20000'; echo 'opcache.validate_timestamps=0'; echo 'expose_php=Off'; } > /usr/local/etc/php/conf.d/zz-prod.ini
+    && { echo 'opcache.enable=1'; echo 'opcache.memory_consumption=128'; echo 'opcache.max_accelerated_files=20000'; echo 'opcache.validate_timestamps=0'; echo 'expose_php=Off'; echo 'ffi.enable=1'; echo 'memory_limit=256M'; } > /usr/local/etc/php/conf.d/zz-prod.ini
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
@@ -33,7 +36,9 @@ ENV APP_ENV=prod \
 
 WORKDIR /var/www/html
 COPY backend+flutter/greenhouse_api/composer.json backend+flutter/greenhouse_api/composer.lock backend+flutter/greenhouse_api/symfony.lock ./
-RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction \
+    && php -d memory_limit=1G -r "require 'vendor/ankane/onnxruntime/src/Vendor.php'; OnnxRuntime\Vendor::check();" \
+    && rm -rf vendor/ankane/onnxruntime/lib/*/include
 COPY backend+flutter/greenhouse_api/ ./
 # Front controller Symfony (gardé dans docker/ dans le dépôt)
 COPY backend+flutter/greenhouse_api/docker/index.php ./public/index.php

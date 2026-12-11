@@ -1,7 +1,7 @@
 // station.ino - Smart Greenhouse : mesure, envoi, commandes (chapitres 6, 8, 9, 13 et 19)
 //
 // Chaîne complète : ESP32 --HTTPS--> API Symfony (Render) <--JWT-- application Flutter
-//  - toutes les 60 s : POST /api/measurements (EF1), avec mise en mémoire si le Wi-Fi tombe (EF2)
+//  - toutes les 10 s : POST /api/measurements (EF1), avec mise en mémoire si le Wi-Fi tombe (EF2)
 //  - toutes les 10 s : GET /api/devices/{id}/commands?status=pending puis PATCH /api/commands/{id}
 //  - la pompe s'arrête seule à la fin de sa durée, même sans réseau (ENF4, securitePompe)
 //
@@ -17,7 +17,7 @@
 #include "secrets.h"
 #include "capteurs.h"
 
-const unsigned long PERIODE_MESURE_MS = 60000;   // une mesure par minute (EF1)
+const unsigned long PERIODE_MESURE_MS = 10000;   // une mesure toutes les 10 s (quasi temps réel)
 const unsigned long PERIODE_COMMANDE_MS = 10000; // interrogation des commandes toutes les 10 s
 const unsigned long DUREE_POMPE_MAX_S = 1800;    // 30 min maximum (ENF4)
 unsigned long dernierMesureMs = 0;
@@ -229,6 +229,7 @@ void traiterCommandes() {
   for (JsonObject cmd : commandes) {
     int id = cmd["id"] | 0;
     const char *actuator = cmd["actuator"] | "";
+    if (strcmp(actuator, "camera") == 0) continue;   // photo : traitée par l'ESP32-CAM, pas par cette carte
     const char *action = cmd["action"] | "off";
     int duree = cmd["durationSeconds"] | 0;
     int valeur = cmd["value"].isNull() ? -1 : (int)(cmd["value"] | 0);

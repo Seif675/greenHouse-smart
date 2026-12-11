@@ -157,8 +157,42 @@ class ApiClient {
       }
     }
 
+    final res = await _authorized(doCall, retry: method == 'GET');
+    return _decodeOrThrow(res);
+  }
+
+  /// Envoie des octets bruts (photo de feuille pour le diagnostic IA).
+  Future<dynamic> postBytes(String path, List<int> bytes, {String contentType = 'image/jpeg'}) async {
+    final uri = Uri.parse('${ApiConfig.baseUrl}$path');
+    final res = await _authorized(
+      (token) => http.post(uri,
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': contentType,
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
+          body: bytes),
+      timeout: const Duration(seconds: 60),
+    );
+    return _decodeOrThrow(res);
+  }
+
+  /// Télécharge un contenu binaire protégé par JWT (photo d'un diagnostic).
+  Future<Uint8List> getBytes(String path) async {
+    final uri = Uri.parse('${ApiConfig.baseUrl}$path');
+    final res = await _authorized(
+      (token) => http.get(uri, headers: {if (token != null) 'Authorization': 'Bearer $token'}),
+      retry: true,
+    );
+    if (res.statusCode >= 200 && res.statusCode < 300) return res.bodyBytes;
+    throw ApiException('Image indisponible (${res.statusCode}).', statusCode: res.statusCode);
+  }
+
+  /// Appel avec le JWT ; en cas de 401, rafraîchit le jeton une fois puis rejoue l'appel.
+  Future<http.Response> _authorized(Future<http.Response> Function(String? token) doCall,
+      {bool retry = false, Duration? timeout}) async {
     var token = await TokenStore.token;
-    var res = await _send(() => doCall(token), retry: method == 'GET');
+    var res = await _send(() => doCall(token), retry: retry, timeout: timeout);
 
     if (res.statusCode == 401) {
       final newToken = await _refreshToken();
@@ -169,7 +203,7 @@ class ApiClient {
             'Session expirée, veuillez vous reconnecter.');
       }
       token = newToken;
-      res = await _send(() => doCall(token), retry: method == 'GET');
+      res = await _send(() => doCall(token), retry: retry, timeout: timeout);
       if (res.statusCode == 401) {
         await TokenStore.clear();
         onSessionExpired?.call();
@@ -177,8 +211,7 @@ class ApiClient {
             'Session expirée, veuillez vous reconnecter.');
       }
     }
-
-    return _decodeOrThrow(res);
+    return res;
   }
 
   /// Un seul rafraîchissement à la fois, même si plusieurs requêtes reçoivent 401.
@@ -212,14 +245,15 @@ class ApiClient {
   }
 
   Future<http.Response> _send(Future<http.Response> Function() call,
-      {bool retry = false}) async {
+      {bool retry = false, Duration? timeout}) async {
+    final limit = timeout ?? _timeout;
     try {
-      return await call().timeout(_timeout);
+      return await call().timeout(limit);
     } catch (_) {
       if (retry) {
         try {
           await Future.delayed(const Duration(milliseconds: 800));
-          return await call().timeout(_timeout);
+          return await call().timeout(limit);
         } catch (_) {}
       }
       throw NetworkException(

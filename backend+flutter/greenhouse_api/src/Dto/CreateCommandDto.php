@@ -14,6 +14,7 @@ final class CreateCommandDto
         'motor',
         'led',
         'grow_lamp',
+        'camera',     // ESP32-CAM : prendre une photo pour le diagnostic IA
     ];
 
     public const ALLOWED_ACTIONS = ['on', 'off'];

@@ -2,11 +2,36 @@
 // Bibliothèque requise : "DHT sensor library" (Adafruit) + "Adafruit Unified Sensor"
 #include "capteurs.h"
 #include <DHT.h>
+#include <Wire.h>
 
 static DHT dht(PIN_DHT, DHT11);   // module DHT11 du prototype (mettre DHT22 si besoin)
 
+// Luminosité : module I2C BH1750 / GY-302 (SDA 21, SCL 22) détecté au démarrage,
+// sinon LDR analogique sur PIN_LDR.
+static uint8_t adresseBH1750 = 0;
+
+static bool presentI2C(uint8_t adr) {
+  Wire.beginTransmission(adr);
+  return Wire.endTransmission() == 0;
+}
+
+static float lireBH1750() {
+  Wire.beginTransmission(adresseBH1750);
+  Wire.write(0x20);                          // mesure unique, haute résolution
+  if (Wire.endTransmission() != 0) return NAN;
+  delay(180);
+  if (Wire.requestFrom((int)adresseBH1750, 2) != 2) return NAN;
+  uint16_t brut = (Wire.read() << 8) | Wire.read();
+  return brut / 1.2f;                        // lux (datasheet BH1750)
+}
+
 void initCapteurs() {
   dht.begin();
+  Wire.begin(PIN_SDA, PIN_SCL);
+  if (presentI2C(0x23)) adresseBH1750 = 0x23;
+  else if (presentI2C(0x5C)) adresseBH1750 = 0x5C;
+  if (adresseBH1750) Serial.printf("Luminosité : BH1750 (I2C 0x%02X)\n", adresseBH1750);
+  else Serial.println("Luminosité : LDR analogique (GPIO 34)");
   analogReadResolution(12);              // 0..4095
   analogSetPinAttenuation(PIN_LDR, ADC_11db);
   analogSetPinAttenuation(PIN_SOL, ADC_11db);
@@ -27,10 +52,15 @@ Mesure lireMesure() {
   m.temperature = dht.readTemperature();
   m.humiditeAir = dht.readHumidity();
 
-  // LDR : plus il y a de lumière, plus la tension lue est élevée (LDR côté 3V3).
-  int brutLdr = lireAnalogMoyen(PIN_LDR);
-  float pourcent = brutLdr * 100.0f / 4095.0f;
-  m.luminosite = pourcent * pourcent * 10.0f;   // ~0..100 000 lux (approximation)
+  if (adresseBH1750) {
+    float lux = lireBH1750();
+    m.luminosite = isnan(lux) ? 0 : lux;
+  } else {
+    // LDR : plus il y a de lumière, plus la tension lue est élevée (LDR côté 3V3).
+    int brutLdr = lireAnalogMoyen(PIN_LDR);
+    float pourcent = brutLdr * 100.0f / 4095.0f;
+    m.luminosite = pourcent * pourcent * 10.0f;   // ~0..100 000 lux (approximation)
+  }
 
   int brutSol = lireAnalogMoyen(PIN_SOL);
   float sol = (float)(SOL_SEC - brutSol) * 100.0f / (float)(SOL_SEC - SOL_HUMIDE);

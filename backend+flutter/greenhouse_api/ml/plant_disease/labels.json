@@ -1,0 +1,322 @@
+{
+ "model": "mobilenet_v2_1.0_224-plant-disease-identification (PlantVillage, 38 classes)",
+ "source": "https://huggingface.co/onnx-community/mobilenet_v2_1.0_224-plant-disease-identification-ONNX",
+ "inputSize": 224,
+ "resizeShortestEdge": 256,
+ "mean": [
+  0.5,
+  0.5,
+  0.5
+ ],
+ "std": [
+  0.5,
+  0.5,
+  0.5
+ ],
+ "classes": [
+  {
+   "id": 0,
+   "label": "Apple Scab",
+   "plant": "Pommier",
+   "disease": "Tavelure",
+   "healthy": false,
+   "advice": "Retirer les feuilles atteintes, éviter de mouiller le feuillage, traitement fongicide préventif (cuivre)."
+  },
+  {
+   "id": 1,
+   "label": "Apple with Black Rot",
+   "plant": "Pommier",
+   "disease": "Pourriture noire",
+   "healthy": false,
+   "advice": "Couper les rameaux et fruits atteints, désinfecter les outils, aérer la plante."
+  },
+  {
+   "id": 2,
+   "label": "Cedar Apple Rust",
+   "plant": "Pommier",
+   "disease": "Rouille grillagée",
+   "healthy": false,
+   "advice": "Retirer les feuilles touchées, éloigner les genévriers, fongicide préventif au printemps."
+  },
+  {
+   "id": 3,
+   "label": "Healthy Apple",
+   "plant": "Pommier",
+   "disease": null,
+   "healthy": true,
+   "advice": "Aucun symptôme détecté : continuer la surveillance."
+  },
+  {
+   "id": 4,
+   "label": "Healthy Blueberry Plant",
+   "plant": "Myrtillier",
+   "disease": null,
+   "healthy": true,
+   "advice": "Aucun symptôme détecté : continuer la surveillance."
+  },
+  {
+   "id": 5,
+   "label": "Cherry with Powdery Mildew",
+   "plant": "Cerisier",
+   "disease": "Oïdium",
+   "healthy": false,
+   "advice": "Aérer, éviter l'excès d'azote, traitement au soufre."
+  },
+  {
+   "id": 6,
+   "label": "Healthy Cherry Plant",
+   "plant": "Cerisier",
+   "disease": null,
+   "healthy": true,
+   "advice": "Aucun symptôme détecté : continuer la surveillance."
+  },
+  {
+   "id": 7,
+   "label": "Corn (Maize) with Cercospora and Gray Leaf Spot",
+   "plant": "Maïs",
+   "disease": "Cercosporiose (taches grises)",
+   "healthy": false,
+   "advice": "Rotation des cultures, réduire l'humidité, éliminer les résidus."
+  },
+  {
+   "id": 8,
+   "label": "Corn (Maize) with Common Rust",
+   "plant": "Maïs",
+   "disease": "Rouille commune",
+   "healthy": false,
+   "advice": "Retirer les feuilles atteintes, variétés résistantes, fongicide si forte attaque."
+  },
+  {
+   "id": 9,
+   "label": "Corn (Maize) with Northern Leaf Blight",
+   "plant": "Maïs",
+   "disease": "Helminthosporiose",
+   "healthy": false,
+   "advice": "Rotation des cultures, éliminer les résidus, fongicide en début d'attaque."
+  },
+  {
+   "id": 10,
+   "label": "Healthy Corn (Maize) Plant",
+   "plant": "Maïs",
+   "disease": null,
+   "healthy": true,
+   "advice": "Aucun symptôme détecté : continuer la surveillance."
+  },
+  {
+   "id": 11,
+   "label": "Grape with Black Rot",
+   "plant": "Vigne",
+   "disease": "Pourriture noire (black rot)",
+   "healthy": false,
+   "advice": "Retirer les baies et feuilles atteintes, aérer, fongicide préventif."
+  },
+  {
+   "id": 12,
+   "label": "Grape with Esca (Black Measles)",
+   "plant": "Vigne",
+   "disease": "Esca",
+   "healthy": false,
+   "advice": "Tailler et brûler le bois atteint, désinfecter les outils de taille."
+  },
+  {
+   "id": 13,
+   "label": "Grape with Isariopsis Leaf Spot",
+   "plant": "Vigne",
+   "disease": "Isariopsis (taches foliaires)",
+   "healthy": false,
+   "advice": "Retirer les feuilles atteintes, aérer, traitement au cuivre."
+  },
+  {
+   "id": 14,
+   "label": "Healthy Grape Plant",
+   "plant": "Vigne",
+   "disease": null,
+   "healthy": true,
+   "advice": "Aucun symptôme détecté : continuer la surveillance."
+  },
+  {
+   "id": 15,
+   "label": "Orange with Citrus Greening",
+   "plant": "Oranger",
+   "disease": "Greening (HLB)",
+   "healthy": false,
+   "advice": "Maladie bactérienne incurable : isoler ou arracher la plante, lutter contre le psylle."
+  },
+  {
+   "id": 16,
+   "label": "Peach with Bacterial Spot",
+   "plant": "Pêcher",
+   "disease": "Tache bactérienne",
+   "healthy": false,
+   "advice": "Retirer les feuilles atteintes, éviter l'arrosage du feuillage, traitement au cuivre."
+  },
+  {
+   "id": 17,
+   "label": "Healthy Peach Plant",
+   "plant": "Pêcher",
+   "disease": null,
+   "healthy": true,
+   "advice": "Aucun symptôme détecté : continuer la surveillance."
+  },
+  {
+   "id": 18,
+   "label": "Bell Pepper with Bacterial Spot",
+   "plant": "Poivron",
+   "disease": "Tache bactérienne",
+   "healthy": false,
+   "advice": "Retirer les feuilles atteintes, arroser au pied, traitement au cuivre."
+  },
+  {
+   "id": 19,
+   "label": "Healthy Bell Pepper Plant",
+   "plant": "Poivron",
+   "disease": null,
+   "healthy": true,
+   "advice": "Aucun symptôme détecté : continuer la surveillance."
+  },
+  {
+   "id": 20,
+   "label": "Potato with Early Blight",
+   "plant": "Pomme de terre",
+   "disease": "Alternariose",
+   "healthy": false,
+   "advice": "Retirer les feuilles basses atteintes, arroser au pied, fongicide si besoin."
+  },
+  {
+   "id": 21,
+   "label": "Potato with Late Blight",
+   "plant": "Pomme de terre",
+   "disease": "Mildiou",
+   "healthy": false,
+   "advice": "Urgent : retirer et détruire les plants atteints, baisser l'humidité, fongicide (cuivre)."
+  },
+  {
+   "id": 22,
+   "label": "Healthy Potato Plant",
+   "plant": "Pomme de terre",
+   "disease": null,
+   "healthy": true,
+   "advice": "Aucun symptôme détecté : continuer la surveillance."
+  },
+  {
+   "id": 23,
+   "label": "Healthy Raspberry Plant",
+   "plant": "Framboisier",
+   "disease": null,
+   "healthy": true,
+   "advice": "Aucun symptôme détecté : continuer la surveillance."
+  },
+  {
+   "id": 24,
+   "label": "Healthy Soybean Plant",
+   "plant": "Soja",
+   "disease": null,
+   "healthy": true,
+   "advice": "Aucun symptôme détecté : continuer la surveillance."
+  },
+  {
+   "id": 25,
+   "label": "Squash with Powdery Mildew",
+   "plant": "Courge",
+   "disease": "Oïdium",
+   "healthy": false,
+   "advice": "Aérer, baisser l'humidité de l'air, traitement au soufre ou au bicarbonate."
+  },
+  {
+   "id": 26,
+   "label": "Strawberry with Leaf Scorch",
+   "plant": "Fraisier",
+   "disease": "Brûlure des feuilles",
+   "healthy": false,
+   "advice": "Retirer les feuilles atteintes, arroser au pied, espacer les plants."
+  },
+  {
+   "id": 27,
+   "label": "Healthy Strawberry Plant",
+   "plant": "Fraisier",
+   "disease": null,
+   "healthy": true,
+   "advice": "Aucun symptôme détecté : continuer la surveillance."
+  },
+  {
+   "id": 28,
+   "label": "Tomato with Bacterial Spot",
+   "plant": "Tomate",
+   "disease": "Tache bactérienne",
+   "healthy": false,
+   "advice": "Retirer les feuilles atteintes, arroser au pied, traitement au cuivre."
+  },
+  {
+   "id": 29,
+   "label": "Tomato with Early Blight",
+   "plant": "Tomate",
+   "disease": "Alternariose",
+   "healthy": false,
+   "advice": "Retirer les feuilles basses atteintes, pailler le sol, arroser au pied."
+  },
+  {
+   "id": 30,
+   "label": "Tomato with Late Blight",
+   "plant": "Tomate",
+   "disease": "Mildiou",
+   "healthy": false,
+   "advice": "Urgent : retirer les feuilles atteintes, aérer la serre, baisser l'humidité, fongicide (cuivre)."
+  },
+  {
+   "id": 31,
+   "label": "Tomato with Leaf Mold",
+   "plant": "Tomate",
+   "disease": "Cladosporiose",
+   "healthy": false,
+   "advice": "Aérer la serre et baisser l'humidité de l'air (< 85 %), retirer les feuilles atteintes."
+  },
+  {
+   "id": 32,
+   "label": "Tomato with Septoria Leaf Spot",
+   "plant": "Tomate",
+   "disease": "Septoriose",
+   "healthy": false,
+   "advice": "Retirer les feuilles atteintes, éviter de mouiller le feuillage, fongicide si besoin."
+  },
+  {
+   "id": 33,
+   "label": "Tomato with Spider Mites or Two-spotted Spider Mite",
+   "plant": "Tomate",
+   "disease": "Acariens (araignée rouge)",
+   "healthy": false,
+   "advice": "Augmenter l'humidité de l'air, doucher le feuillage, savon noir ou acaricide."
+  },
+  {
+   "id": 34,
+   "label": "Tomato with Target Spot",
+   "plant": "Tomate",
+   "disease": "Corynesporiose (taches cibles)",
+   "healthy": false,
+   "advice": "Retirer les feuilles atteintes, aérer, fongicide si forte attaque."
+  },
+  {
+   "id": 35,
+   "label": "Tomato Yellow Leaf Curl Virus",
+   "plant": "Tomate",
+   "disease": "Virus TYLCV (enroulement jaune)",
+   "healthy": false,
+   "advice": "Virus transmis par l'aleurode : arracher les plants atteints, filets anti-insectes, pièges jaunes."
+  },
+  {
+   "id": 36,
+   "label": "Tomato Mosaic Virus",
+   "plant": "Tomate",
+   "disease": "Virus de la mosaïque",
+   "healthy": false,
+   "advice": "Arracher les plants atteints, se laver les mains et désinfecter les outils."
+  },
+  {
+   "id": 37,
+   "label": "Healthy Tomato Plant",
+   "plant": "Tomate",
+   "disease": null,
+   "healthy": true,
+   "advice": "Aucun symptôme détecté : continuer la surveillance."
+  }
+ ]
+}
