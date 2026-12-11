@@ -287,10 +287,9 @@ class _DiagnosisPageState extends State<DiagnosisPage> {
       ),
       const SizedBox(height: 10),
       Row(children: [
-        if (!kIsWeb) ...[
-          button(Icons.photo_camera_outlined, 'Prendre une photo', () => _uploadFrom(ImageSource.camera)),
-          const SizedBox(width: 10),
-        ],
+        // Sur téléphone (application Android ou navigateur), « Prendre une photo » ouvre la caméra.
+        button(Icons.photo_camera_outlined, 'Prendre une photo', () => _uploadFrom(ImageSource.camera)),
+        const SizedBox(width: 10),
         button(Icons.photo_library_outlined, 'Importer une photo', () => _uploadFrom(ImageSource.gallery)),
       ]),
     ]);

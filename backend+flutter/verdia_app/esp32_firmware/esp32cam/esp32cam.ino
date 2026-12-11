@@ -10,13 +10,17 @@
 //    de l'application) déclenche une photo immédiate, puis PATCH /api/commands/{id}
 //  - le serveur exécute le modèle IA (MobileNetV2 PlantVillage) et renvoie plante / maladie / confiance.
 //
-// Bibliothèque : ArduinoJson (v7). esp_camera est fournie avec le paquet ESP32.
+//  - mise à jour par Wi-Fi (OTA) : après le 1er téléversement par câble, choisir le port réseau
+//    « esp32cam-serre » dans Outils > Port de l'Arduino IDE (même réseau Wi-Fi que le PC)
+//
+// Bibliothèque : ArduinoJson (v7). esp_camera et ArduinoOTA sont fournies avec le paquet ESP32.
 
 #include "esp_camera.h"
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
+#include <ArduinoOTA.h>
 #include "secrets.h"
 
 const unsigned long PERIODE_PHOTO_MS = 30UL * 60UL * 1000UL;   // une photo toutes les 30 min
@@ -76,6 +80,22 @@ bool initCamera() {
   return true;
 }
 
+// Mise à jour du programme par Wi-Fi (OTA), lancée une fois le Wi-Fi connecté.
+void demarrerOta() {
+  static bool demarre = false;
+  if (demarre) return;
+  ArduinoOTA.setHostname("esp32cam-serre");
+#ifdef OTA_PASSWORD
+  ArduinoOTA.setPassword(OTA_PASSWORD);
+#endif
+  ArduinoOTA.onStart([]() { Serial.println("OTA : réception du nouveau programme..."); });
+  ArduinoOTA.onEnd([]() { Serial.println("OTA : terminé, redémarrage"); });
+  ArduinoOTA.onError([](ota_error_t e) { Serial.printf("OTA : erreur %u\n", e); });
+  ArduinoOTA.begin();
+  demarre = true;
+  Serial.println("OTA prêt : port réseau « esp32cam-serre » dans l'Arduino IDE");
+}
+
 bool connecterWifi(unsigned long delaiMs) {
   if (WiFi.status() == WL_CONNECTED) return true;
   WiFi.mode(WIFI_STA);
@@ -86,6 +106,7 @@ bool connecterWifi(unsigned long delaiMs) {
     delay(500);
   }
   Serial.printf("Wi-Fi connecté, IP : %s\n", WiFi.localIP().toString().c_str());
+  demarrerOta();
   return true;
 }
 
@@ -200,6 +221,7 @@ void setup() {
 }
 
 void loop() {
+  ArduinoOTA.handle();   // mise à jour par Wi-Fi
   unsigned long t = millis();
   if (t - dernierePhotoMs >= PERIODE_PHOTO_MS) {
     dernierePhotoMs = t;
