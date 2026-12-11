@@ -3,7 +3,7 @@
 #include "capteurs.h"
 #include <DHT.h>
 
-static DHT dht(PIN_DHT, DHT22);
+static DHT dht(PIN_DHT, DHT11);   // module DHT11 du prototype (mettre DHT22 si besoin)
 
 void initCapteurs() {
   dht.begin();

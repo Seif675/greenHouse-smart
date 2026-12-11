@@ -3,7 +3,7 @@
 #include <Arduino.h>
 
 // Broches (figure 19.2) : ADC1 uniquement, car l'ADC2 est inutilisable avec le Wi-Fi.
-const int PIN_DHT = 4;      // DHT22 : température + humidité de l'air
+const int PIN_DHT = 4;      // DHT11 : température + humidité de l'air
 const int PIN_LDR = 34;     // LDR en diviseur avec 10 kOhm : luminosité
 const int PIN_SOL = 35;     // capteur capacitif d'humidité du sol
 
