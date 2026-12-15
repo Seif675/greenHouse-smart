@@ -16,7 +16,22 @@ jobs:
         with:
           channel: stable
           cache: true
-      - run: flutter --version
+      - name: Partie Android générée par cette version de Flutter
+        run: |
+          flutter create --platforms=android --org com.eljninaa --project-name arbre_qui_parle .
+          rm -rf test
+          for d in branding/mipmap-*; do cp -r "$d" android/app/src/main/res/; done
+          python3 - <<'PY'
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p).read()
+          if "android.permission.INTERNET" not in s:
+              s = s.replace("<application", '<uses-permission android:name="android.permission.INTERNET"/>\n    <application', 1)
+          s = s.replace("<application", '<application android:usesCleartextTraffic="true"', 1)
+          import re
+          s = re.sub(r'android:label="[^"]*"', 'android:label="Sawt el Wa7a"', s, count=1)
+          open(p, "w").write(s)
+          print(s[:900])
+          PY
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
