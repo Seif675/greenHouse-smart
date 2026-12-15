@@ -3,6 +3,8 @@ on:
   push:
     branches: [sawt-el-wa7a-apk]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -34,7 +36,16 @@ jobs:
           PY
       - run: flutter pub get
       - run: flutter build apk --release
+      - run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/Sawt-el-Wa7a.apk
       - uses: actions/upload-artifact@v4
         with:
           name: sawt-el-wa7a-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+      - name: Page de téléchargement (GitHub Release)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: sawt-el-wa7a-v${{ github.run_number }}
+          name: Sawt el Wa7a – application Android
+          body: "Application Android Sawt el Wa7a (équipe Root Mind). Télécharger Sawt-el-Wa7a.apk sur le téléphone puis l'installer. Réglages : adresse du serveur http://IP-du-PC:8090"
+          target_commitish: ${{ github.sha }}
+          files: build/app/outputs/flutter-apk/Sawt-el-Wa7a.apk
