@@ -2,11 +2,26 @@
 
 **Français** | [English](README_EN.md)
 
-**Serre connectée : surveillance, arrosage à distance, diagnostic IA des feuilles et jumeau numérique 3D.**
+![ESP32](https://img.shields.io/badge/ESP32-E7352C?style=flat&logo=espressif&logoColor=white)
+![Symfony](https://img.shields.io/badge/Symfony-000000?style=flat&logo=symfony&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat&logo=postgresql&logoColor=white)
+![Flutter](https://img.shields.io/badge/Flutter-02569B?style=flat&logo=flutter&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-000000?style=flat&logo=threedotjs&logoColor=white)
+![ONNX](https://img.shields.io/badge/ONNX-005CED?style=flat&logo=onnx&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)
+
+**Une serre qu'on surveille et qu'on arrose depuis son téléphone, qui repère les feuilles malades et qu'on explore en 3D.**
+Du capteur ESP32 au cloud, tout est relié : firmware, API, base de données, IA et application.
 
 ![Jumeau numérique 3D de la serre, données simulées](docs/jumeau_numerique.gif)
 
 *Jumeau numérique en mode démo (données simulées) : on allume le ventilateur et la température baisse.*
+
+## Innovation
+
+- **Un jumeau numérique pilotable** : la serre en 3D affiche les vraies mesures et permet de tester un scénario, comme une canicule, avant de l'appliquer.
+- **Le diagnostic au plus près de la plante** : une ESP32-CAM photographie la feuille et l'IA répond avec la maladie et un conseil.
+- **Un arrosage sûr même sans réseau** : l'ESP32 arrête la pompe seul, à la fin de sa durée.
 
 ## Fonctionnalités
 
@@ -158,11 +173,6 @@ cd ..\verdia_app; flutter test                     # tests Flutter
 | T11 Base redémarrée | `/api/health` 503, l'ESP32 garde ses mesures et réessaie |
 | T12 Sauvegarde | Render PostgreSQL (sauvegardes de l'offre) ou `pg_dump` |
 
-## Équipe
+## Contexte
 
-Projet du module *Programmation embarquée et mobile*, ISIMG, Université de Gabès, 2026-2027. Encadrant : M. Atef Ftirich.
-
-- Seif El Islam Elanes
-- Mohamed Aziz Jammoussi
-- Nesrine Fekih Hassen
-- Arsalene Ammar
+Projet académique réalisé en équipe, ISIMG, Université de Gabès.

@@ -2,11 +2,26 @@
 
 [Français](README.md) | **English**
 
-**Connected greenhouse: monitoring, remote irrigation, AI leaf diagnosis and a 3D digital twin.**
+![ESP32](https://img.shields.io/badge/ESP32-E7352C?style=flat&logo=espressif&logoColor=white)
+![Symfony](https://img.shields.io/badge/Symfony-000000?style=flat&logo=symfony&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat&logo=postgresql&logoColor=white)
+![Flutter](https://img.shields.io/badge/Flutter-02569B?style=flat&logo=flutter&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-000000?style=flat&logo=threedotjs&logoColor=white)
+![ONNX](https://img.shields.io/badge/ONNX-005CED?style=flat&logo=onnx&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)
+
+**A greenhouse you monitor and water from your phone, that spots diseased leaves and that you can explore in 3D.**
+Everything is connected from the ESP32 sensor to the cloud: firmware, API, database, AI and app.
 
 ![3D digital twin of the greenhouse, simulated data](docs/jumeau_numerique.gif)
 
 *Digital twin in demo mode (simulated data): the fan is switched on and the temperature drops.*
+
+## Innovation
+
+- **A digital twin you can control**: the 3D greenhouse shows live measurements and lets you test a scenario, such as a heatwave, before applying it.
+- **Diagnosis right next to the plant**: an ESP32-CAM photographs the leaf and the AI returns the disease and some advice.
+- **Safe watering even offline**: the ESP32 stops the pump by itself when its time is up.
 
 ## Features
 
@@ -84,11 +99,6 @@ flutter run -d chrome
 
 The full API contract, Render deployment steps and test plan are in the [French README](README.md).
 
-## Team
+## Context
 
-Project for the *Embedded and Mobile Programming* course, ISIMG, University of Gabès, 2026-2027. Supervisor: Mr. Atef Ftirich.
-
-- Seif El Islam Elanes
-- Mohamed Aziz Jammoussi
-- Nesrine Fekih Hassen
-- Arsalene Ammar
+Academic team project, ISIMG, University of Gabès, Tunisia.
